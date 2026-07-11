@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<br>
+<div class="container">
+    <div class="jumbotron">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="mb-0">Your Cart</h1>
+        </div>
+
+        {% if cart_items %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Food Item</th>
+                            <th>Size</th>
+                            <th>Base</th>
+                            <th>Toppings</th>
+                            <th>Sauce</th>
+                            <th>Base Price</th>
+                            <th>Add-ons Price</th>
+                            <th>Quantity</th>
+                            <th>Total Price</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart_items %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.food_name }}</strong>
+                                    {% if item.food_img %}
+                                        <br><img src="{{ item.food_img }}" style="height: 50px; margin-top: 5px;" alt="{{ item.food_name }}">
+                                    {% else %}
+                                        <br><img src="{% static 'images/default_food.png' %}" style="height: 50px; margin-top: 5px;" alt="{{ item.food_name }}">
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.customization.size|default:"Not selected" }}</td>
+                                <td>{{ item.customization.base|default:"Not selected" }}</td>
+                                <td>{{ item.customization.toppings|default:"None" }}</td>
+                                <td>{{ item.customization.sauce|default:"Not selected" }}</td>
+                                <td><i class="bi bi-currency-rupee"></i>{{ item.base_price }}</td>
+                                <td><i class="bi bi-currency-rupee"></i>{{ item.additional_price }}</td>
+                                <td class="align-middle">
+                                    <div style="border: 2px solid #ccc; display: inline-flex; width: fit-content;">
+                                        <form method="POST" action="{% url 'update_quantity' index=forloop.counter0 %}" style="display:inline;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="decrement">
+                                            <button type="submit" style="border: none; background: none; padding: 8px 15px; font-size: 18px; cursor: pointer;">−</button>
+                                        </form>
+                                        <span style="padding: 8px 20px; display: flex; align-items: center; font-weight: bold; font-size: 16px;">{{ item.quantity }}</span>
+                                        <form method="POST" action="{% url 'update_quantity' index=forloop.counter0 %}" style="display:inline;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="increment">
+                                            <button type="submit" style="border: none; background: none; padding: 8px 15px; font-size: 18px; cursor: pointer;">+</button>
+                                        </form>
+                                    </div>
+                                </td>
+                                <td><strong><i class="bi bi-currency-rupee"></i>{{ item.total_price }}</strong></td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <a href="{% url 'customize' food_name=item.food_name %}?edit_index={{ forloop.counter0 }}" class="btn btn-sm btn-warning" title="Edit"><i class="bi bi-pencil-square"></i></a>
+                                        <form method="POST" action="{% url 'remove_from_cart' index=forloop.counter0 %}" style="display:inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to remove this item from your cart?');" title="Delete"><i class="bi bi-trash3"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <a href="{% url 'AllFoods' %}" class="btn btn-primary">Continue Shopping</a>
+                </div>
+                <div class="col-md-6 text-end">
+                    <h4>Total Amount: <strong><i class="bi bi-currency-rupee"></i>{{ total_price }}</strong></h4>
+                    <form method="POST" action="{% url 'create_order' %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success btn-lg mt-2">Make an order</button>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <p class="text-center text-muted mt-5">Your cart is currently empty.</p>
+            <div class="text-center mt-4">
+                <a href="{% url 'AllFoods' %}" class="btn btn-primary btn-lg">Start Shopping</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

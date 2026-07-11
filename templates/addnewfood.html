@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block content %}
+
+<div class="container">
+    <div class="jumbotron">
+        <h1>Add New Food Items</h1>
+        <form action="" enctype="multipart/form-data" method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <input type="submit" value="ADD">
+        </form>
+    </div>
+</div>
+{% endblock %}

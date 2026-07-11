@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<div class="container">
+    <div class="jumbotron">
+        <h1 class="mb-4">Foods Details</h1>
+
+        <div class="card" style="max-width: 400px;">
+            <div class="card-body text-start p-4">
+
+                {% if fooditem.food_img %}
+                    <img src="{{ fooditem.food_img.url }}" class="img-fluid mb-3" alt="no img">
+                {% else %}
+                    <img src="{% static 'images/default_food.png' %}" class="img-fluid mb-3" alt="">
+                {% endif %}
+
+                <h5>Food Name: {{ fooditem.name }}</h5>
+                <h5>Price: {{ fooditem.price }}</h5>
+                <h5>Food Rating: {{ fooditem.rating }}</h5>
+                <h5>Food Description: {{ fooditem.description }}</h5>
+                
+                <form method="POST" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">Add to Cart</button>
+                </form>
+                <a href="{% url 'customize' fooditem.name %}" class="btn btn-primary">Customize</a>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

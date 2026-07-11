@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+
+<br>
+    <div class="container">
+        <div class="jumbotron">
+            <div class="card card-body">
+                <h1>Login Here</h1>
+                <form method="POST">
+                    {% csrf_token %}
+                    <label for="username">Username</label>
+                    <input type="text" name="username" placeholder="Enter username">
+                    <br><br>
+                    <label for="password">Password</label>
+                    <input type="password" name="password" placeholder="Enter password">
+                    <br><br>
+                    <input type="submit" class="btn btn-success" value="login">
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

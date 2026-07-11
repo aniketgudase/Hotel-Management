@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<div class="container">
+    <div class="jumbotron">
+        <h1 class="mb-4">Customize your {{ fooditem.name }}</h1>
+
+        <div class="card" style="max-width: 800px;">
+            <div class="card-body text-start p-4">
+
+                {% if fooditem.food_img %}
+                    <img src="{{ fooditem.food_img.url }}" class="img-fluid mb-3" alt="no img" style="max-height: 300px; object-fit: cover;">
+                {% else %}
+                    <img src="{% static 'images/default_food.png' %}" class="img-fluid mb-3" alt="">
+                {% endif %}
+
+                <h5>Food Name: {{ fooditem.name }}</h5>
+                <h5>Price: {{ fooditem.price }}</h5>
+                <h5>Food Rating: {{ fooditem.rating }}</h5>
+                <h5>Food Description: {{ fooditem.description }}</h5>
+
+                <hr class="my-4">
+
+                <h3 class="mb-3">Customization Options</h3>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    {% if is_editing and edit_index %}
+                        <input type="hidden" name="edit_index" value="{{ edit_index }}">
+                    {% endif %}
+                    
+                    {% if error %}
+                        <div class="alert alert-danger" role="alert">
+                            {{ error }}
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Size Options -->
+                    <div class="mb-4">
+                        <h5>Choose Size:</h5>
+                        {% if use_static %}
+                            {% for size in sizes %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="size" id="size_{{ forloop.counter }}" value="{{ size.0 }}">
+                                    <label class="form-check-label" for="size_{{ forloop.counter }}">
+                                        {{ size.1 }} - +<i class="bi bi-currency-rupee"></i>{{ size.2 }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            {% for size in sizes %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="size" id="size_{{ size.id }}" value="{{ size.id }}">
+                                    <label class="form-check-label" for="size_{{ size.id }}">
+                                        {{ size.size_type }} ({{ size.size_in_cm }} cm) - +<i class="bi bi-currency-rupee"></i>{{ size.price }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <!-- Base Options -->
+                    <div class="mb-4">
+                        <h5>Choose Base:</h5>
+                        {% if use_static %}
+                            {% for base in bases %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="base" id="base_{{ forloop.counter }}" value="{{ base.0 }}">
+                                    <label class="form-check-label" for="base_{{ forloop.counter }}">
+                                        {{ base.1 }} - +<i class="bi bi-currency-rupee"></i>{{ base.2 }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            {% for base in bases %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="base" id="base_{{ base.id }}" value="{{ base.id }}">
+                                    <label class="form-check-label" for="base_{{ base.id }}">
+                                        {{ base.base_name }} - +<i class="bi bi-currency-rupee"></i>{{ base.price }}
+                                        {% if base.base_img %}
+                                            <img src="{{ base.base_img.url }}" style="height: 30px; margin-left: 10px;" alt="{{ base.base_name }}">
+                                        {% endif %}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <!-- Toppings Options -->
+                    <div class="mb-4">
+                        <h5>Choose Toppings:</h5>
+                        {% if use_static %}
+                            {% for topping in toppings %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="toppings" id="topping_{{ forloop.counter }}" value="{{ topping.0 }}">
+                                    <label class="form-check-label" for="topping_{{ forloop.counter }}">
+                                        {{ topping.1 }} - +<i class="bi bi-currency-rupee"></i>{{ topping.2 }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            {% for topping in toppings %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="toppings" id="topping_{{ topping.id }}" value="{{ topping.id }}">
+                                    <label class="form-check-label" for="topping_{{ topping.id }}">
+                                        {{ topping.name }} (Qty: {{ topping.qty }}) - +<i class="bi bi-currency-rupee"></i>{{ topping.price }}
+                                        {% if topping.topping_img %}
+                                            <img src="{{ topping.topping_img.url }}" style="height: 30px; margin-left: 10px;" alt="{{ topping.name }}">
+                                        {% endif %}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <!-- Sauce Options -->
+                    <div class="mb-4">
+                        <h5>Choose Sauce:</h5>
+                        {% if use_static %}
+                            {% for sauce in sauces %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="sauce" id="sauce_{{ forloop.counter }}" value="{{ sauce.0 }}">
+                                    <label class="form-check-label" for="sauce_{{ forloop.counter }}">
+                                        {{ sauce.1 }} - +<i class="bi bi-currency-rupee"></i>{{ sauce.2 }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            {% for sauce in sauces %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="sauce" id="sauce_{{ sauce.id }}" value="{{ sauce.id }}">
+                                    <label class="form-check-label" for="sauce_{{ sauce.id }}">
+                                        {{ sauce.sauce_name }} - +<i class="bi bi-currency-rupee"></i>{{ sauce.price }}
+                                        {% if sauce.sauce_img %}
+                                            <img src="{{ sauce.sauce_img.url }}" style="height: 30px; margin-left: 10px;" alt="{{ sauce.sauce_name }}">
+                                        {% endif %}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <a href="javascript:void(0);" class="btn btn-success" onclick="document.querySelector('form').submit();">Add to Cart</a>
+                    <a href="{% url 'customize' fooditem.name %}" class="btn btn-secondary">Reset</a>
+                </form>
+
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+{% endblock %}
